@@ -1,6 +1,9 @@
+using task07;
 using CommandLib;
 namespace FileSystemCommands;
 
+[DisplayName("Команда поиска файлов по маске")]
+[Version(1, 1)]
 public class FindFilesCommand : ICommand
 {
     private readonly string DirectoryPath;
@@ -14,6 +17,7 @@ public class FindFilesCommand : ICommand
         SearchPattern = search_pattern;
     }
 
+    [DisplayName("Запуск поиска файлов")]
     public void Execute()
     {
         if (!Directory.Exists(DirectoryPath)) { throw new DirectoryNotFoundException($"Каталога по пути {DirectoryPath} ну существует"); }

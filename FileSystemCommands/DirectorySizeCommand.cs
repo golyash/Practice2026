@@ -1,6 +1,9 @@
-﻿using CommandLib;
+﻿using task07;
+using CommandLib;
 namespace FileSystemCommands;
 
+[DisplayName("Команда подсчёта размера директории")]
+[Version(1, 0)]
 public class DirectorySizeCommand : ICommand
 {
     private readonly string DirectoryPath;
@@ -11,6 +14,7 @@ public class DirectorySizeCommand : ICommand
         DirectoryPath = directory_path;
     }
 
+    [DisplayName("Запуск вычисления размера")]
     public void Execute()
     {
         if (!Directory.Exists(DirectoryPath)) { throw new DirectoryNotFoundException($"Каталога по пути {DirectoryPath} ну существует"); }
