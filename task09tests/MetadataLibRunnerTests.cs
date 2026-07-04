@@ -45,7 +45,9 @@ public class MetadataLibRunnerTests
         Console.SetOut(console_output);
         try
         {
-            string[] args = new[] { "/home/gol1sh/Practice2026/FileSystemCommands/bin/Debug/net8.0/FileSystemCommands.dll" };
+            string base_directory = AppDomain.CurrentDomain.BaseDirectory;
+            string dll_path = Path.GetFullPath(Path.Combine(base_directory, "..", "..", "..", "..", "FileSystemCommands", "bin", "Debug", "net8.0", "FileSystemCommands.dll"));
+            string[] args = new[] { dll_path };
             MetadataLibRunner.Main(args);
 
             string result = console_output.ToString();
@@ -74,7 +76,9 @@ public class MetadataLibRunnerTests
         Console.SetOut(console_output);
         try
         {
-            string[] args = new[] { "/home/gol1sh/Practice2026/task04/bin/Debug/net8.0/task04.dll" };
+            string base_directory = AppDomain.CurrentDomain.BaseDirectory;
+            string dll_path = Path.GetFullPath(Path.Combine(base_directory, "..", "..", "..", "..", "task04", "bin", "Debug", "net8.0", "task04.dll"));
+            string[] args = new[] { dll_path };
             MetadataLibRunner.Main(args);
 
             string result = console_output.ToString();
