@@ -2,6 +2,7 @@
 using CommandLib;
 namespace FileSystemCommands;
 
+[PluginLoad]
 [DisplayName("Команда подсчёта размера директории")]
 [Version(1, 0)]
 public class DirectorySizeCommand : ICommand
@@ -13,6 +14,7 @@ public class DirectorySizeCommand : ICommand
         if (string.IsNullOrWhiteSpace(directory_path)) throw new ArgumentException("Имя каталога не может быть пустым или состоять из пробелов, а также быть null");
         DirectoryPath = directory_path;
     }
+    public DirectorySizeCommand() { DirectoryPath = AppDomain.CurrentDomain.BaseDirectory; }
 
     [DisplayName("Запуск вычисления размера")]
     public void Execute()

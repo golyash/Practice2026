@@ -2,6 +2,7 @@ using task07;
 using CommandLib;
 namespace FileSystemCommands;
 
+[PluginLoad("DirectorySizeCommand")]
 [DisplayName("Команда поиска файлов по маске")]
 [Version(1, 1)]
 public class FindFilesCommand : ICommand
@@ -15,6 +16,11 @@ public class FindFilesCommand : ICommand
         if (string.IsNullOrWhiteSpace(search_pattern)) throw new ArgumentException("Маска не может быть пустой или состоять из пробелов, а также быть null");
         DirectoryPath = directory_path;
         SearchPattern = search_pattern;
+    }
+    public FindFilesCommand()
+    {
+        DirectoryPath = AppDomain.CurrentDomain.BaseDirectory;
+        SearchPattern = "*dll";
     }
 
     [DisplayName("Запуск поиска файлов")]
