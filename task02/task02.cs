@@ -1,5 +1,19 @@
 namespace task02;
 
+public class Student
+{
+    public string Name { get; set; }
+    public string Faculty { get; set; } 
+    public List<int> Grades { get; set; }
+
+    public Student()
+    {
+        Name = "";
+        Faculty = "";
+        Grades = new List<int>();
+    }
+}
+
 public class StudentService
 {
     private readonly List<Student> _students;
@@ -45,6 +59,8 @@ public class StudentService
                   group student by student.Faculty into facultyGroup
                   orderby facultyGroup.Average(student => student.Grades.Average()) descending
                   select facultyGroup.Key;
-        return result.First();
+        string? top_faculty = result.FirstOrDefault();
+        if (top_faculty == null) return "";
+        return top_faculty;
     }
 }
