@@ -84,4 +84,22 @@ public static class DefiniteIntegral
         if (state.CaughtException != null) throw new AggregateException("Произошла ошибка при вычислении интеграла в рабочем потоке", state.CaughtException);
         return state.TotalResult;
     }
+
+    public static double SolveSingleThread(double a, double b, Func<double, double> function, double step)
+    {
+        if (function == null) throw new ArgumentNullException(nameof(function), "Функция не может быть null");
+        if (step <= 0) throw new ArgumentOutOfRangeException(nameof(step), "Размер шага разбиения должен быть строго больше нуля");
+        if (a > b)
+        {
+            return -SolveSingleThread(b, a, function, step);
+        }
+        int count_steps = (int)Math.Ceiling((b - a) / step);
+        double actual_step = (b - a) / count_steps;
+        double sum = (function(a) + function(b)) / 2.0;
+        for (int i = 1; i < count_steps; i++)
+        {
+            sum += function(a + i * actual_step);
+        }
+        return sum * actual_step;
+    }
 }
