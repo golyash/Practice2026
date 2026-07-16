@@ -27,7 +27,8 @@ public class ServerThreadTests
     [Fact]
     public void HardStop_ServerShutdownAndIgnoresRemainingCommands()
     {
-        var server = new ServerThread();
+        var scheduler = new RoundRobinScheduler();
+        var server = new ServerThread(scheduler);
         var before_command = new TestCommand();
         var hard_stop = new HardStopCommand(server);
         var after_command = new TestCommand();
@@ -45,7 +46,8 @@ public class ServerThreadTests
     [Fact]
     public void SoftStop_ServerShutdownAndExecutesAllCommands()
     {
-        var server = new ServerThread();
+        var scheduler = new RoundRobinScheduler();
+        var server = new ServerThread(scheduler);
         var before_command = new TestCommand();
         var soft_stop = new SoftStopCommand(server);
         var after_command = new TestCommand();
@@ -63,7 +65,8 @@ public class ServerThreadTests
     [Fact]
     public void HardStop_ThrowsInvalidOperationException_WhenCalledFromWrongThread()
     {
-        var server = new ServerThread();
+        var scheduler = new RoundRobinScheduler();
+        var server = new ServerThread(scheduler);
         var hard_stop = new HardStopCommand(server);
         try
         {
@@ -76,7 +79,8 @@ public class ServerThreadTests
     [Fact]
     public void SoftStop_ThrowsInvalidOperationException_WhenCalledFromWrongThread()
     {
-        var server = new ServerThread();
+        var scheduler = new RoundRobinScheduler();
+        var server = new ServerThread(scheduler);
         var soft_stop = new SoftStopCommand(server);
         try
         {
@@ -89,7 +93,8 @@ public class ServerThreadTests
     [Fact]
     public void Server_ShouldNotCrash_WhenCommandThrowsException()
     {
-        var server = new ServerThread();
+        var scheduler = new RoundRobinScheduler();
+        var server = new ServerThread(scheduler);
         var broken_command = new BrokenCommand(); 
         var test_commamd = new TestCommand();       
         var hard_stop = new HardStopCommand(server); 

@@ -15,16 +15,58 @@ public static class ExceptionHandler
     }
 }
 
+public interface IScheduler
+{
+    bool HasCommand();
+    ICommand Select();
+    void Add(ICommand cmd);
+}
+
+public class RoundRobinScheduler : IScheduler
+{
+    private Queue<ICommand> tasks = new();
+    private object lock_obj = new();
+    public bool HasCommand()
+    {
+        lock (lock_obj) { return tasks.Count > 0; }
+    }
+    public ICommand Select()
+    {
+        lock (lock_obj)
+        {
+            if (tasks.Count == 0) { throw new InvalidOperationException("Планировщик пуст"); }
+            return tasks.Dequeue();
+        }
+    }
+    public void Add(ICommand cmd)
+    {
+        lock (lock_obj)
+        {
+            tasks.Enqueue(cmd);
+        }
+    }
+}
+
 public class ServerThread
 {
     private BlockingCollection<ICommand> queue = new();
+    private IScheduler scheduler;
+    private object locker = new();
     private Thread? thread;
     private Action current_behavior;
     public Thread? LookThread { get {return thread; } }
 
-    public ServerThread() { current_behavior = NormalBehavior; }
+    public ServerThread(IScheduler scheduler) 
+    { 
+        this.scheduler = scheduler;
+        current_behavior = NormalBehavior; 
+    }
 
-    public void QueueCommand(ICommand command) { queue.Add(command); }
+    public void QueueCommand(ICommand command) 
+    {
+        queue.Add(command);
+        lock (locker) { Monitor.Pulse(locker); }
+    }
 
     public void Start()
     {
@@ -45,14 +87,26 @@ public class ServerThread
 
     private void NormalBehavior()
     {
-        ICommand command = queue.Take(); 
-        ExecuteCommand(command);
+        ICommand? command = null;
+        lock (locker)
+        {
+            while (queue.Count == 0 && !scheduler.HasCommand()) { Monitor.Wait(locker); }
+            if (queue.TryTake(out command)) { }
+            else if (scheduler.HasCommand()) { command = scheduler.Select(); }
+        }
+        if (command != null) { ExecuteCommand(command); }
     }
 
     public void ToEmptyBehavior()
     {
-        if (queue.TryTake(out var command)) { ExecuteCommand(command); }
-        else { throw new ThreadStopException(); }
+        ICommand? command = null;
+        lock (locker)
+        {
+            if (queue.TryTake(out command)) { }
+            else if (scheduler.HasCommand()) { command = scheduler.Select(); }
+            else { throw new ThreadStopException(); }
+        }
+        if (command != null) { ExecuteCommand(command); }
     }
 
     private void ExecuteCommand(ICommand command)
